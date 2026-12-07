@@ -2,6 +2,24 @@
 
 一个用来上班摸鱼的 VSCode 阅读插件。支持在编辑区域阅读本地 txt、epub 小说。隐蔽性极高，支持自动保存阅读进度，设置每次展示行数，设置字体大小，颜色等。
 
+## 安装
+
+不想自己构建的话，直接下打好的安装包：[最新版本 Releases](https://github.com/taofu328/workchill-reader-vscode-extensions/releases/latest)
+
+```bash
+# 下载 workchill-reader-*.vsix 后执行（把文件名换成实际版本）
+code --install-extension workchill-reader-0.0.9.vsix --force
+```
+
+也可以在扩展面板点右上角 `...` →「从 VSIX 安装…」并选中该文件。安装完重载窗口生效，要求 VS Code 1.96 及以上。
+
+想从源码自己打包：
+
+```bash
+npm install
+npm run vsix      # 生成 workchill-reader-<版本>.vsix
+```
+
 ## 来源与致谢
 
 本项目基于 [tong822218/workchill-reader-vscode-extensions](https://github.com/tong822218/workchill-reader-vscode-extensions) 修改，
