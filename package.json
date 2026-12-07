@@ -14,18 +14,23 @@
   "main": "./dist/extension.js",
   "activationEvents": [],
   "icon": "logo.png",
-  "repository": "https://github.com/tong822218/workchill-reader-vscode-extensions",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/taofu328/workchill-reader-vscode-extensions.git"
+  },
+  "homepage": "https://github.com/taofu328/workchill-reader-vscode-extensions#readme",
+  "bugs": {
+    "url": "https://github.com/taofu328/workchill-reader-vscode-extensions/issues"
+  },
   "scripts": {
-    "compile": "npm run check-types && node esbuild.js",
-    "check-types": "tsc --noEmit",
-    "watch": "npm-run-all -p watch:*",
-    "watch:esbuild": "node esbuild.js --watch",
-    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "compile": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
     "vscode:prepublish": "npm run package",
     "package": "node esbuild.js --production",
     "lint": "eslint . --config eslint.config.js",
-    "pretest": "pnpm run lint",
-    "test": "vscode-test"
+    "pretest": "npm run lint",
+    "test": "vscode-test",
+    "test:unit": "node --test \"test/unit/**/*.test.js\""
   },
   "contributes": {
     "commands": [
@@ -50,6 +55,14 @@
         "title": "workchill start reading"
       },
       {
+        "command": "workchill.reconvertEpub",
+        "title": "workchill rebuild epub cache"
+      },
+      {
+        "command": "workchill.calibrateLineWidth",
+        "title": "workchill calibrate line width"
+      },
+      {
         "command": "workchill.stopReading",
         "title": "workchill stop reading"
       }
@@ -68,19 +81,19 @@
         "command": "workchill.stopReading", 
         "key": "end",
         "mac": "end",
-        "when": "editorTextFocus"
+        "when": "editorTextFocus && workchill.isReading"
       },
       {
         "command": "workchill.nextLine",
         "key": "pagedown",
         "mac": "pagedown",
-        "when": "editorTextFocus"
+        "when": "editorTextFocus && workchill.isReading"
       },
       {
         "command": "workchill.previousLine",
         "key": "pageup",
         "mac": "pageup",
-        "when": "editorTextFocus"
+        "when": "editorTextFocus && workchill.isReading"
       }
     ],
     "configuration": {
@@ -94,7 +107,7 @@
         "workchill.linesPerPage": {
           "type": "number",
           "default": 1,
-          "description": "每次可读几行"
+          "description": "每页最多显示几行：超长的行按宽度折行后，每一段也算一行，占满这一页后余下的分段翻到下一页继续"
         },
         "workchill.fontSize": {
           "type": "number",
@@ -103,8 +116,13 @@
         },
         "workchill.fontColor": {
           "type": "string",
-          "default": "#A8A8A8",
-          "description": "阅读文字颜色"
+          "default": "",
+          "description": "阅读文字颜色，留空则跟随编辑器主题颜色"
+        },
+        "workchill.maxLineWidth": {
+          "type": "number",
+          "default": 0,
+          "description": "每行最大显示宽度（半角字符数，一个汉字算 2）。0 表示按字号估算；可用「workchill calibrate line width」命令按实际窗口校准"
         }
       }
     }
@@ -121,7 +139,6 @@
   },
   "dependencies": {
     "cheerio": "^1.0.0",
-    "epub2": "^3.0.2",
-    "epubjs": "^0.3.93"
+    "epub2": "^3.0.2"
   }
 }

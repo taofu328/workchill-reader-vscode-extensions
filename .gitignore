@@ -2,3 +2,9 @@ node_modules
 .vscode-test/
 *.vsix
 reading-progress.json
+
+# esbuild 构建产物：由 npm run compile / package 生成，不入库
+dist/
+
+# 本地工作记录（个人笔记），不入库
+.workbuddy/

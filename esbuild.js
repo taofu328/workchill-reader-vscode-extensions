@@ -14,6 +14,9 @@ async function main() {
     platform: 'node',
     outfile: 'dist/extension.js',
     external: ['vscode'],
+    // 设置面板的 HTML 会被 settings.js 通过 require 内联进产物：
+    // 面板与处理它的代码必须同属一次构建，否则会出现「面板是新的、插件还是旧的」这类版本错配。
+    loader: { '.html': 'text' },
     logLevel: 'silent',
     plugins: [
       /* add to the end of plugins array */

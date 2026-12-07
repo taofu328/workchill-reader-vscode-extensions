@@ -1,7 +1,5 @@
-// A launch configuration that launches the extension inside a new window
-// Use IntelliSense to learn about possible attributes.
-// Hover to view descriptions of existing attributes.
-// For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+// 在独立的「扩展开发宿主」窗口里加载本插件进行调试
+// 按 F5 会先执行 npm run compile 打包，再启动宿主窗口
 {
 	"version": "0.2.0",
 	"configurations": [
@@ -11,7 +9,11 @@
 			"request": "launch",
 			"args": [
 				"--extensionDevelopmentPath=${workspaceFolder}"
-			]
+			],
+			"outFiles": [
+				"${workspaceFolder}/dist/**/*.js"
+			],
+			"preLaunchTask": "npm: compile"
 		}
 	]
 }

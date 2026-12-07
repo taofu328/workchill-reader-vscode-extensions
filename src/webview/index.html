@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -98,17 +98,23 @@
       box-shadow: 0 0 0 3px rgba(79, 158, 255, 0.1);
     }
 
+    .folder-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
     .file-list {
       border: 1px solid var(--border-color);
       border-radius: 8px;
       max-height: 400px;
       overflow-y: auto;
       background: var(--bg-primary);
-      scrollbar-width: thin; /* Firefox */
-      scrollbar-color: var(--text-secondary) transparent; /* Firefox */
+      scrollbar-width: thin;
+      scrollbar-color: var(--text-secondary) transparent;
     }
 
-    /* Webkit (Chrome, Safari, Edge) 滚动条样式 */
     .file-list::-webkit-scrollbar {
       width: 6px;
     }
@@ -126,11 +132,6 @@
 
     .file-list::-webkit-scrollbar-thumb:hover {
       background-color: var(--text-primary);
-    }
-
-    /* 当不滚动时隐藏滚动条 */
-    .file-list::-webkit-scrollbar-thumb:vertical {
-      min-height: 30px;
     }
 
     .file-item {
@@ -154,6 +155,7 @@
     .file-name {
       font-weight: 500;
       margin-bottom: 4px;
+      word-break: break-all;
     }
 
     .file-progress {
@@ -187,7 +189,7 @@
 
     .btn-primary {
       background: var(--primary-color);
-      color: white;
+      color: #ffffff;
     }
 
     .btn-primary:hover {
@@ -214,18 +216,6 @@
       margin-top: 12px;
     }
 
-    /* 添加响应式设计 */
-    @media (max-width: 600px) {
-      .container {
-        padding: 16px;
-      }
-      
-      .section {
-        margin-bottom: 24px;
-        padding-bottom: 16px;
-      }
-    }
-
     .folder-path {
       font-family: monospace;
       font-size: 13px;
@@ -237,7 +227,6 @@
       margin-top: 8px;
     }
 
-    /* 添加提示框样式 */
     .info-box {
       background: var(--bg-secondary);
       border-left: 4px solid var(--primary-color);
@@ -249,7 +238,6 @@
       line-height: 1.5;
     }
 
-    /* 添加空列表样式 */
     .empty-list {
       padding: 32px 16px;
       text-align: center;
@@ -258,6 +246,134 @@
     .empty-message {
       color: var(--text-secondary);
       font-size: 14px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .settings-grid .form-group {
+      margin-bottom: 0;
+    }
+
+    .field-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    select {
+      width: 100%;
+      max-width: 360px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: all 0.2s;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(79, 158, 255, 0.1);
+    }
+
+    select:disabled,
+    input:disabled,
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .jump-panel {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      background: var(--bg-secondary);
+    }
+
+    /* .jump-row / .jump-hint 自带 display，会盖掉浏览器默认的 [hidden] 规则，这里显式补齐 */
+    .jump-panel [hidden] {
+      display: none !important;
+    }
+
+    .jump-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .jump-row label {
+      margin-bottom: 0;
+      min-width: 96px;
+      flex: 0 0 auto;
+    }
+
+    .jump-row input[type="number"] {
+      flex: 0 0 120px;
+    }
+
+    .jump-row select {
+      flex: 1 1 auto;
+      max-width: none;
+    }
+
+    .jump-hint {
+      margin: 0 0 16px 108px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    .jump-hint:last-child {
+      margin-bottom: 0;
+    }
+
+    .jump-status {
+      margin-top: 12px;
+      font-size: 13px;
+      min-height: 18px;
+      line-height: 1.4;
+    }
+
+    .jump-status.is-error {
+      color: #c62828;
+    }
+
+    .jump-status.is-ok {
+      color: var(--primary-color);
+    }
+
+    /* 插件代码与面板版本不匹配时的醒目提示 */
+    .jump-warning {
+      margin: 0 0 12px 0;
+      padding: 8px 12px;
+      border-left: 4px solid #c62828;
+      border-radius: 0 4px 4px 0;
+      background: rgba(198, 40, 40, 0.08);
+      color: #c62828;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    input[type="number"],
+    input[type="color"] {
+      width: 100%;
+      max-width: 120px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+      transition: all 0.2s;
+      background: var(--bg-primary);
+      color: var(--text-primary);
     }
 
     .color-picker {
@@ -279,50 +395,50 @@
       border-radius: 2px;
     }
 
-    /* 添加网格布局样式 */
-    .settings-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-      margin-bottom: 24px;
+    .color-picker:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
 
-    /* 调整表单组样式 */
-    .settings-grid .form-group {
+    .follow-theme {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
       margin-bottom: 0;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      cursor: pointer;
     }
 
-    /* 响应式布局 */
+    .follow-theme input {
+      margin: 0;
+      cursor: pointer;
+    }
+
     @media (max-width: 600px) {
+      .container {
+        padding: 16px;
+      }
+
+      .section {
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+      }
+
       .settings-grid {
         grid-template-columns: 1fr;
         gap: 16px;
       }
-    }
 
-    /* 调整输入框样式 */
-    input[type="number"],
-    input[type="color"] {
-      width: 100%;
-      max-width: 120px;
-      padding: 8px 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      font-size: 14px;
-      transition: all 0.2s;
-      background: var(--bg-primary);
-      color: var(--text-primary);
-    }
+      .jump-row {
+        flex-wrap: wrap;
+      }
 
-    /* 调整颜色选择器样式 */
-    .color-picker {
-      width: 100%;
-      max-width: 120px;
-      height: 40px;
-      padding: 2px;
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      background: var(--bg-primary);
+      .jump-hint {
+        margin-left: 0;
+      }
     }
   </style>
 </head>
@@ -331,13 +447,13 @@
     <div class="section">
       <div class="section-title">书籍管理</div>
       <div class="form-group">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div class="folder-header">
           <label>书籍目录</label>
           <button id="select-directory" class="btn-primary">选择目录</button>
         </div>
         <div id="folder-path" class="folder-path">未设置书籍目录</div>
         <div class="info-box">
-          提示：开始阅读epub文件后，会在同目录下自动生成一个txt的同名文件，实际阅读的是txt文件。
+          epub 首次打开会在同目录生成同名 txt 缓存，之后直接读缓存；想强制重新解析，可用命令面板的「workchill rebuild epub cache」。
         </div>
         <div id="file-list" class="file-list"></div>
       </div>
@@ -347,8 +463,9 @@
       <div class="section-title">阅读设置</div>
       <div class="settings-grid">
         <div class="form-group">
-          <label for="lines-per-page">每次读取的行数</label>
+          <label for="lines-per-page">每页显示行数</label>
           <input type="number" id="lines-per-page" min="1" value="1">
+          <div class="field-hint">超长的行按宽度折行后，每一段也算一行；本页装满后剩余的段在下一页继续显示。</div>
         </div>
         <div class="form-group">
           <label for="font-size">字体大小 (px)</label>
@@ -356,69 +473,205 @@
         </div>
         <div class="form-group">
           <label for="font-color">字体颜色</label>
-          <input type="color" id="font-color" class="input color-picker">
+          <input type="color" id="font-color" class="input color-picker" value="#A8A8A8">
+          <label class="follow-theme" for="follow-theme">
+            <input type="checkbox" id="follow-theme">
+            跟随编辑器主题
+          </label>
+        </div>
+        <div class="form-group">
+          <label for="max-line-width">每行最大宽度</label>
+          <input type="number" id="max-line-width" min="0" step="1" value="0">
+          <div class="field-hint">0 表示按字号自动估算（一个汉字算 2 列）。想精确贴合窗口，可用命令面板执行「workchill calibrate line width」按标尺校准。</div>
         </div>
       </div>
       <button id="save-settings" class="btn-primary">保存设置</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">跳转</div>
+      <div class="jump-panel">
+        <div id="jump-warning" class="jump-warning" role="alert" hidden></div>
+        <div class="jump-row">
+          <label for="jump-book">目标书籍</label>
+          <select id="jump-book"></select>
+        </div>
+        <div class="jump-row">
+          <label for="jump-mode">跳转方式</label>
+          <select id="jump-mode">
+            <option value="page">按页数</option>
+            <option value="percent">按百分比</option>
+            <option value="chapter">按章节</option>
+          </select>
+        </div>
+
+        <div id="jump-page-row" class="jump-row">
+          <label for="jump-page">跳到第几页</label>
+          <input type="number" id="jump-page" min="1" step="1" value="1">
+        </div>
+        <div id="jump-page-hint" class="jump-hint">页码从 1 开始，每页行数按当前「每页显示行数」计算。</div>
+
+        <div id="jump-percent-row" class="jump-row" hidden>
+          <label for="jump-percent">跳到百分比</label>
+          <input type="number" id="jump-percent" min="0" max="100" step="0.1" value="0">
+        </div>
+        <div id="jump-percent-hint" class="jump-hint" hidden>0% 是书籍开头，100% 是书籍末尾，可带一位小数。</div>
+
+        <div id="jump-chapter-row" class="jump-row" hidden>
+          <label for="jump-chapter">选择章节</label>
+          <select id="jump-chapter" disabled></select>
+        </div>
+        <div id="jump-chapter-hint" class="jump-hint" hidden>章节按正文里的「第 X 章」等标题自动识别。</div>
+
+        <button id="jump-confirm" class="btn-primary">跳转</button>
+        <div id="jump-status" class="jump-status" role="status"></div>
+      </div>
     </div>
   </div>
 
   <script>
     const vscode = acquireVsCodeApi();
 
-    // 处理来自扩展的消息
-    window.addEventListener('message', event => {
-      const message = event.data;
-      switch (message.command) {
-        case 'updateFileList':
-          updateFileList(message);
-          break;
-        case 'updateSettings':
-          updateSettings(message.settings);
-          break;
+    const fileListElement = document.getElementById('file-list');
+    const folderPathElement = document.getElementById('folder-path');
+    const linesPerPageInput = document.getElementById('lines-per-page');
+    const fontSizeInput = document.getElementById('font-size');
+    const fontColorInput = document.getElementById('font-color');
+    const followThemeInput = document.getElementById('follow-theme');
+    const maxLineWidthInput = document.getElementById('max-line-width');
+
+    const jumpBookSelect = document.getElementById('jump-book');
+    const jumpModeSelect = document.getElementById('jump-mode');
+    const jumpPageRow = document.getElementById('jump-page-row');
+    const jumpPageInput = document.getElementById('jump-page');
+    const jumpPageHint = document.getElementById('jump-page-hint');
+    const jumpPercentRow = document.getElementById('jump-percent-row');
+    const jumpPercentInput = document.getElementById('jump-percent');
+    const jumpPercentHint = document.getElementById('jump-percent-hint');
+    const jumpChapterRow = document.getElementById('jump-chapter-row');
+    const jumpChapterSelect = document.getElementById('jump-chapter');
+    const jumpChapterHint = document.getElementById('jump-chapter-hint');
+    const jumpConfirmButton = document.getElementById('jump-confirm');
+    const jumpStatusElement = document.getElementById('jump-status');
+    const jumpWarningElement = document.getElementById('jump-warning');
+
+    /**
+     * 与扩展握手的超时时间（毫秒）。
+     * 握手只是本地 IPC，正常几毫秒就回来；等不到回包基本可以断定插件代码是旧的，
+     * 那条「hello」被旧代码的默认分支丢掉了。
+     */
+    const HANDSHAKE_TIMEOUT_MS = 5000;
+
+    /**
+     * 「统计书籍结构」的超时时间。
+     * 真实书籍几十万行，首次统计要一两百毫秒，留出充足余量，
+     * 只有真的收不到回包才会触发。
+     */
+    const INFO_TIMEOUT_MS = 15000;
+
+    /**
+     * 「跳转」的超时时间。
+     * epub 首次跳转要先解析整本书，可能耗时数秒甚至更久，所以给得比统计更宽松。
+     */
+    const JUMP_TIMEOUT_MS = 60000;
+
+    /**
+     * 插件代码比面板旧时的提示文案。
+     * 面板与插件代码正常来自同一次构建，但用户可能正跑着较早的构建、面板却是新的，
+     * 这种版本错配会让面板发出新命令后永远等不到回包，必须明确告诉用户怎么修。
+     */
+    const HOST_OUTDATED_TEXT = '当前运行的插件代码比这个面板旧，它会忽略跳转相关命令。'
+      + '请执行「开发者: 重新加载窗口」（或关闭并重新打开 VS Code）后重新打开设置面板。';
+
+    /**
+     * 跳转相关的本地状态。
+     * info 存的是扩展下发的书籍结构（总行数、总页数、章节列表）。
+     * infoSeq / jumpSeq 分开计数，两类回包互不干扰；
+     * 用户快速切换书籍时，先发出的请求可能后到，靠序号丢弃过期结果。
+     * hostReady 表示握手成功，即插件代码确实认识这个面板发的新命令。
+     */
+    const jumpState = {
+      file: '',
+      info: null,
+      infoSeq: 0,
+      jumpSeq: 0,
+      handshakeSeq: 0,
+      hostReady: false,
+      handshakeTimer: null,
+      infoTimer: null,
+      jumpTimer: null,
+    };
+
+    /**
+     * 把任意值转义成可安全放进 HTML 文本或属性的字符串。
+     * 书籍路径可能包含引号、尖括号等字符，直接拼进 innerHTML 会破坏结构。
+     * @param {*} value 原始值
+     * @returns {string} 转义后的字符串
+     */
+    function escapeHtml(value) {
+      return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * 生成书籍的进度文案。
+     * 是否「读过」以扩展下发的 hasProgress 为准，不能用百分比判断：
+     * 几十万行的大部头读了几十行，百分比四舍五入后是 0%，会被误判成没读过，
+     * 面板因此只显示「开始阅读」，一点就从第 1 行重来。
+     * @param {{hasProgress?: boolean, percent?: number, currentLine?: number, totalLines?: number}} progress 进度
+     * @returns {string|null} 文案；没有进度记录时返回 null
+     */
+    function progressLabel(progress) {
+      if (!progress || progress.hasProgress !== true) return null;
+
+      const percent = Number.isFinite(progress.percent) ? progress.percent : 0;
+      const currentLine = Number.isInteger(progress.currentLine) ? progress.currentLine : 0;
+      const totalLines = Number.isInteger(progress.totalLines) ? progress.totalLines : 0;
+
+      if (totalLines > 0) {
+        return `已读 ${percent}%（第 ${currentLine + 1}/${totalLines} 行）`;
       }
-    });
+      return `已读 ${percent}%`;
+    }
 
-    // 更新文件列表
-    function updateFileList(message) {
-      // 更新目录路径显示
-      document.getElementById('folder-path').textContent = message.currentFolder;
+    /**
+     * 渲染书籍列表。
+     * 按钮通过 data-* 携带路径，点击由事件委托统一处理，
+     * 避免把路径拼进 onclick 字符串导致转义问题和注入风险。
+     * @param {{currentFolder: string, files: Array}} message 扩展推送的数据
+     */
+    function renderFileList(message) {
+      folderPathElement.textContent = message.currentFolder || '未设置书籍目录';
 
-      // 更新文件列表
-      const fileList = document.getElementById('file-list');
-      
-      if (!message.files || message.files.length === 0) {
-        fileList.innerHTML = `
-          <div class="empty-list">
-            <div class="empty-message">当前目录下未发现txt，epub书籍</div>
-          </div>
-        `;
+      const files = message.files || [];
+      if (files.length === 0) {
+        fileListElement.innerHTML = '<div class="empty-list"><div class="empty-message">当前目录下未发现 txt、epub 书籍</div></div>';
         return;
       }
 
-      fileList.innerHTML = message.files.map(file => {
+      fileListElement.innerHTML = files.map((file) => {
         const progress = file.progress || {};
-        const progressPercent = progress.currentLine ? 
-          Math.min(100, Math.round((progress.currentLine / Math.max(1, progress.totalLines - 1)) * 100)) : 0;
-          const filtPath = JSON.stringify(file.path).replace(/\"/g,"'");
-          
+        const label = progressLabel(progress);
+        const hasProgress = label !== null;
+        const percent = hasProgress && Number.isFinite(progress.percent) ? progress.percent : 0;
+        const pathAttribute = escapeHtml(file.path);
+
         return `
           <div class="file-item">
             <div class="file-info">
-              <div class="file-name">${file.name}</div>
-              <div class="file-progress">
-                ${progress.currentLine ? `已读进度：${progressPercent}%` : '未开始阅读'}
-              </div>
+              <div class="file-name">${escapeHtml(file.name)}</div>
+              <div class="file-progress">${hasProgress ? label : '未开始阅读'}</div>
               <div class="progress-bar">
-                <div class="progress-fill" style="width: ${progressPercent}%"></div>
+                <div class="progress-fill" style="width: ${percent}%"></div>
               </div>
               <div class="file-actions">
-                ${progress.currentLine ? 
-                  `<button class="btn-primary btn-small" onclick="continueReading(${filtPath}, ${progress.currentLine})">继续阅读</button>` : 
-                  ''
-                }
-                <button class="btn-secondary btn-small" onclick="startReading(${filtPath})">
-                  ${progress.currentLine ? '重新开始' : '开始阅读'}
+                ${hasProgress ? `<button class="btn-primary btn-small" data-action="resume" data-path="${pathAttribute}">继续阅读</button>` : ''}
+                <button class="btn-secondary btn-small" data-action="start" data-path="${pathAttribute}">
+                  ${hasProgress ? '重新开始' : '开始阅读'}
                 </button>
               </div>
             </div>
@@ -427,55 +680,460 @@
       }).join('');
     }
 
-    // 更新设置
-    function updateSettings(settings) {
-      document.getElementById('lines-per-page').value = settings.linesPerPage || 1;
-      document.getElementById('font-size').value = settings.fontSize || 14;
-      document.getElementById('font-color').value = settings.fontColor || '#A8A8A8';
+    /**
+     * 用扩展发来的配置填充表单。
+     * 字体颜色为空表示跟随主题，此时禁用取色器并勾选复选框；
+     * 折行宽度为 0 表示跟随编辑器，输入框直接显示 0。
+     * @param {{linesPerPage: number, fontSize: number, fontColor: string, maxLineWidth: number}} settings 配置
+     */
+    function renderSettings(settings) {
+      linesPerPageInput.value = settings.linesPerPage || 1;
+      fontSizeInput.value = settings.fontSize || 14;
+      maxLineWidthInput.value = settings.maxLineWidth || 0;
+
+      const followTheme = !settings.fontColor;
+      fontColorInput.value = settings.fontColor || '#A8A8A8';
+      fontColorInput.disabled = followTheme;
+      followThemeInput.checked = followTheme;
     }
 
-    // 处理目录选择
+    /**
+     * 在跳转区块下方显示一条状态提示。
+     * 成功与失败用不同颜色区分，空字符串表示清空。
+     * @param {string} text 提示文案
+     * @param {'error'|'ok'} [kind] 提示类型
+     */
+    function setJumpStatus(text, kind) {
+      jumpStatusElement.textContent = text || '';
+      jumpStatusElement.classList.toggle('is-error', kind === 'error');
+      jumpStatusElement.classList.toggle('is-ok', kind === 'ok');
+    }
+
+    /**
+     * 按当前跳转方式显示对应的输入行，隐藏其余两行。
+     * 切到「按章节」时如果还没拿到章节列表，顺手请求一次。
+     */
+    function syncJumpMode() {
+      const mode = jumpModeSelect.value;
+
+      jumpPageRow.hidden = mode !== 'page';
+      jumpPageHint.hidden = mode !== 'page';
+      jumpPercentRow.hidden = mode !== 'percent';
+      jumpPercentHint.hidden = mode !== 'percent';
+      jumpChapterRow.hidden = mode !== 'chapter';
+      jumpChapterHint.hidden = mode !== 'chapter';
+
+      if (mode === 'chapter' && !jumpState.info && jumpBookSelect.value) {
+        requestJumpInfo(jumpBookSelect.value);
+      }
+    }
+
+    /**
+     * 把章节列表填进下拉框。
+     * 用 DOM API 逐项创建而不是拼 innerHTML，书名/章节标题里的引号、尖括号都不会破坏结构。
+     * @param {{chapters?: Array, needsParse?: boolean}} info 书籍结构
+     */
+    function renderJumpChapters(info) {
+      const chapters = info.chapters || [];
+
+      jumpChapterSelect.innerHTML = '';
+      jumpChapterSelect.disabled = chapters.length === 0 || info.needsParse === true;
+
+      chapters.forEach((chapter, index) => {
+        const option = document.createElement('option');
+        option.value = String(chapter.line);
+        option.textContent = `${index + 1}. ${chapter.title}（第 ${chapter.page} 页）`;
+        jumpChapterSelect.appendChild(option);
+      });
+    }
+
+    /**
+     * 用书籍结构刷新三处提示，并把页码范围写进输入框的 max 属性。
+     */
+    function renderJumpInfo() {
+      const info = jumpState.info;
+
+      if (!info) {
+        jumpPageHint.textContent = '页码从 1 开始，每页行数按当前「每页显示行数」计算。';
+        jumpPercentHint.textContent = '0% 是书籍开头，100% 是书籍末尾，可带一位小数。';
+        jumpChapterHint.textContent = '章节按正文里的「第 X 章」等标题自动识别。';
+        jumpChapterSelect.innerHTML = '';
+        jumpChapterSelect.disabled = true;
+        return;
+      }
+
+      if (info.needsParse) {
+        const tip = '这本书是 epub，还没有可用的缓存正文；点「跳转」会先解析一次，之后秒开。';
+        jumpPageHint.textContent = tip;
+        jumpPercentHint.textContent = tip;
+        jumpChapterHint.textContent = tip;
+        renderJumpChapters(info);
+        return;
+      }
+
+      const summary = `本书共 ${info.totalLines} 行（${info.totalRows} 个显示行），按每页 ${info.perPage} 行算共 ${info.totalPages} 页。`;
+
+      jumpPageInput.max = String(info.totalPages);
+      jumpPageHint.textContent = `${summary} 页码范围 1-${info.totalPages}。`;
+      jumpPercentHint.textContent = `${summary} 输入 0-100 之间的数值。`;
+
+      renderJumpChapters(info);
+      if (info.chapters.length === 0) {
+        jumpChapterHint.textContent = '没有识别到章节标题，请改用页数或百分比跳转。';
+      } else {
+        const truncated = info.chaptersTruncated ? '，列表只显示前面一部分' : '';
+        jumpChapterHint.textContent = `共识别到 ${info.chapters.length} 个章节${truncated}，选择后跳到该章开头。`;
+      }
+    }
+
+    /**
+     * 在跳转区块顶部显示一条醒目的警示（用于「插件代码与面板版本不匹配」）。
+     * @param {string} text 提示文案
+     */
+    function showJumpWarning(text) {
+      jumpWarningElement.textContent = text;
+      jumpWarningElement.hidden = false;
+    }
+
+    /**
+     * 收起警示条。握手成功且扩展声明支持跳转时调用。
+     */
+    function hideJumpWarning() {
+      jumpWarningElement.hidden = true;
+      jumpWarningElement.textContent = '';
+    }
+
+    /**
+     * 向扩展握手，确认当前运行的插件代码认识本面板发出的命令。
+     *
+     * 为什么要这一步：面板 HTML 是每次打开时从磁盘现读的，插件代码则要重载窗口才更新。
+     * 版本错配时面板发的新命令会被旧代码静默丢弃，界面就永远停在「正在统计书籍结构…」。
+     * 握不到手就把原因直接写在面板上，省得用户对着转圈的提示猜。
+     */
+    function requestHostHandshake() {
+      jumpState.handshakeSeq += 1;
+      const seq = jumpState.handshakeSeq;
+
+      clearTimeout(jumpState.handshakeTimer);
+      jumpState.handshakeTimer = setTimeout(() => {
+        // 已经有更新的握手请求或已确认可用时，不再误报
+        if (seq !== jumpState.handshakeSeq || jumpState.hostReady) return;
+        showJumpWarning(`跳转可能不生效：${HOST_OUTDATED_TEXT}`);
+      }, HANDSHAKE_TIMEOUT_MS);
+
+      vscode.postMessage({ command: 'hello', seq });
+    }
+
+    /**
+     * 处理握手回包。
+     * @param {{capabilities?: string[]}} message 扩展下发的消息
+     */
+    function applyHostHello(message) {
+      jumpState.hostReady = true;
+      clearTimeout(jumpState.handshakeTimer);
+      jumpState.handshakeTimer = null;
+
+      const capabilities = Array.isArray(message.capabilities) ? message.capabilities : [];
+      if (capabilities.includes('jump')) hideJumpWarning();
+      else showJumpWarning(`跳转可能不生效：${HOST_OUTDATED_TEXT}`);
+    }
+
+    /**
+     * 处理「扩展不认识这条命令」的回包。
+     * 立刻让等待中的请求失败，不用再干等到超时。
+     * @param {{seq?: number, requestCommand?: string}} message 扩展下发的消息
+     */
+    function applyUnknownCommand(message) {
+      showJumpWarning(`跳转可能不生效：${HOST_OUTDATED_TEXT}`);
+
+      const text = `插件不认识「${message.requestCommand || '该'}」命令，跳转不会生效。请重载窗口后再试。`;
+
+      if (message.seq === jumpState.infoSeq) {
+        jumpState.info = null;
+        clearTimeout(jumpState.infoTimer);
+        jumpState.infoTimer = null;
+        setJumpStatus(text, 'error');
+      }
+
+      if (message.seq === jumpState.jumpSeq) {
+        clearTimeout(jumpState.jumpTimer);
+        jumpState.jumpTimer = null;
+        jumpConfirmButton.disabled = false;
+        setJumpStatus(text, 'error');
+      }
+    }
+
+    /**
+     * 请求一本书的跳转信息（总行数、总页数、章节列表）。
+     * 每次请求都会递增序号，回包时用它丢弃过期结果，避免快速切换书籍后显示错书的页码。
+     * 等不到回包时给明确提示，而不是让状态栏一直停在「正在统计书籍结构…」。
+     * @param {string} file 书籍路径
+     */
+    function requestJumpInfo(file) {
+      if (!file) return;
+
+      jumpState.file = file;
+      jumpState.info = null;
+      jumpState.infoSeq += 1;
+      const seq = jumpState.infoSeq;
+
+      jumpChapterSelect.innerHTML = '';
+      jumpChapterSelect.disabled = true;
+      setJumpStatus('正在统计书籍结构…');
+
+      clearTimeout(jumpState.infoTimer);
+      jumpState.infoTimer = setTimeout(() => {
+        // 被更新的请求取代、或已经拿到结果时，不报这个超时
+        if (seq !== jumpState.infoSeq || jumpState.info) return;
+        setJumpStatus(`统计书籍结构没有回应。${HOST_OUTDATED_TEXT}`, 'error');
+      }, INFO_TIMEOUT_MS);
+
+      vscode.postMessage({
+        command: 'requestJumpInfo',
+        file,
+        seq
+      });
+    }
+
+    /**
+     * 处理书籍结构回包。
+     * @param {Object} message 扩展下发的消息
+     */
+    function applyJumpInfo(message) {
+      if (message.seq !== jumpState.infoSeq) return;
+
+      clearTimeout(jumpState.infoTimer);
+      jumpState.infoTimer = null;
+
+      if (message.error) {
+        jumpState.info = null;
+        renderJumpInfo();
+        setJumpStatus(message.error, 'error');
+        return;
+      }
+
+      // positionAtRow 是扩展内部函数，不会被序列化；这里只用到展示字段
+      jumpState.info = message;
+      renderJumpInfo();
+      setJumpStatus('');
+    }
+
+    /**
+     * 提交跳转。
+     * 前端只拦截「空值 / 明显不是数字」这类可以立刻反馈的输入，
+     * 页码范围、总页数换算等统一由扩展端判断，保证只有一套口径。
+     */
+    function submitJump() {
+      const file = jumpBookSelect.value;
+      if (!file) {
+        setJumpStatus('请先选择要跳转的书籍', 'error');
+        return;
+      }
+
+      const mode = jumpModeSelect.value;
+      let value;
+
+      if (mode === 'page') {
+        const raw = jumpPageInput.value.trim();
+        if (raw === '') {
+          setJumpStatus('请输入要跳转的页码', 'error');
+          jumpPageInput.focus();
+          return;
+        }
+        if (!/^\d+$/.test(raw)) {
+          setJumpStatus('页码必须是正整数，例如 12', 'error');
+          jumpPageInput.focus();
+          return;
+        }
+        value = Number(raw);
+      } else if (mode === 'percent') {
+        const raw = jumpPercentInput.value.trim().replace('%', '');
+        if (raw === '') {
+          setJumpStatus('请输入要跳转的百分比', 'error');
+          jumpPercentInput.focus();
+          return;
+        }
+        if (!/^\d+(\.\d+)?$/.test(raw)) {
+          setJumpStatus('百分比必须是 0-100 之间的数字，例如 35 或 12.5', 'error');
+          jumpPercentInput.focus();
+          return;
+        }
+        value = Number(raw);
+      } else {
+        if (!jumpChapterSelect.value) {
+          setJumpStatus('请先选择一个章节', 'error');
+          return;
+        }
+        value = Number(jumpChapterSelect.value);
+      }
+
+      jumpState.jumpSeq += 1;
+      const seq = jumpState.jumpSeq;
+
+      jumpConfirmButton.disabled = true;
+      setJumpStatus('正在跳转…');
+
+      clearTimeout(jumpState.jumpTimer);
+      jumpState.jumpTimer = setTimeout(() => {
+        if (seq !== jumpState.jumpSeq) return;
+        // 跳转没有回包时按钮必须恢复可点，否则整个面板看起来像死掉了
+        jumpConfirmButton.disabled = false;
+        setJumpStatus(`跳转没有回应，可能没有生效。${HOST_OUTDATED_TEXT}`, 'error');
+      }, JUMP_TIMEOUT_MS);
+
+      vscode.postMessage({
+        command: 'jump',
+        file,
+        mode,
+        value,
+        seq
+      });
+    }
+
+    /**
+     * 处理跳转结果。
+     * @param {{seq: number, ok: boolean, message: string}} message 扩展下发的消息
+     */
+    function applyJumpResult(message) {
+      if (message.seq !== jumpState.jumpSeq) return;
+
+      clearTimeout(jumpState.jumpTimer);
+      jumpState.jumpTimer = null;
+
+      jumpConfirmButton.disabled = false;
+      setJumpStatus(message.message || (message.ok ? '跳转完成' : '跳转失败'), message.ok ? 'ok' : 'error');
+    }
+
+    /**
+     * 用书籍列表填充「目标书籍」下拉框。
+     * 优先保留用户原本选中的书，其次选正在阅读的那本，最后退回第一本；
+     * 只有目标书变了或还没拿到结构时才重新统计，避免每次刷新列表都重算。
+     * @param {{files?: Array, currentBook?: string}} message 扩展推送的列表数据
+     */
+    function renderJumpBooks(message) {
+      const files = message.files || [];
+      const previous = jumpBookSelect.value;
+
+      jumpBookSelect.innerHTML = '';
+
+      if (files.length === 0) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = '当前目录没有可跳转的书籍';
+        jumpBookSelect.appendChild(option);
+        jumpBookSelect.disabled = true;
+
+        jumpState.file = '';
+        jumpState.info = null;
+        jumpChapterSelect.innerHTML = '';
+        jumpChapterSelect.disabled = true;
+        setJumpStatus('先在上方选择书籍目录，目录里放入 txt 或 epub 后即可跳转', 'error');
+        return;
+      }
+
+      jumpBookSelect.disabled = false;
+      files.forEach((file) => {
+        const option = document.createElement('option');
+        option.value = file.path;
+        option.textContent = file.path === message.currentBook ? `${file.name}（正在阅读）` : file.name;
+        jumpBookSelect.appendChild(option);
+      });
+
+      let target = files[0].path;
+      if (previous && files.some((file) => file.path === previous)) {
+        target = previous;
+      } else if (message.currentBook && files.some((file) => file.path === message.currentBook)) {
+        target = message.currentBook;
+      }
+      jumpBookSelect.value = target;
+
+      if (target !== jumpState.file || !jumpState.info) {
+        requestJumpInfo(target);
+      }
+    }
+
+    window.addEventListener('message', (event) => {
+      const message = event.data;
+      if (!message) return;
+
+      switch (message.command) {
+        case 'updateFileList':
+          renderFileList(message);
+          renderJumpBooks(message);
+          break;
+        case 'updateSettings':
+          renderSettings(message.settings || {});
+          break;
+        case 'updateJumpInfo':
+          applyJumpInfo(message);
+          break;
+        case 'jumpResult':
+          applyJumpResult(message);
+          break;
+        case 'helloReply':
+          applyHostHello(message);
+          break;
+        case 'unknownCommand':
+          applyUnknownCommand(message);
+          break;
+        default:
+          break;
+      }
+    });
+
+    fileListElement.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+
+      const filePath = button.dataset.path;
+      if (!filePath) return;
+
+      vscode.postMessage({
+        command: 'selectFile',
+        file: filePath,
+        startLine: 0,
+        resume: button.dataset.action === 'resume'
+      });
+    });
+
     document.getElementById('select-directory').addEventListener('click', () => {
       vscode.postMessage({ command: 'selectDirectory' });
     });
 
-    // 处理保存设置
-    document.getElementById('save-settings').addEventListener('click', () => {
-      const linesPerPage = document.getElementById('lines-per-page').value;
-      const fontSize = document.getElementById('font-size').value;
-      const fontColor = document.getElementById('font-color').value;
-      
-      vscode.postMessage({ 
-        command: 'saveSettings',
-        linesPerPage: parseInt(linesPerPage),
-        fontSize: parseInt(fontSize),
-        fontColor: fontColor
+    jumpBookSelect.addEventListener('change', () => {
+      requestJumpInfo(jumpBookSelect.value);
+    });
+
+    jumpModeSelect.addEventListener('change', syncJumpMode);
+
+    jumpConfirmButton.addEventListener('click', submitJump);
+
+    [jumpPageInput, jumpPercentInput].forEach((input) => {
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') submitJump();
       });
     });
 
-    // 继续阅读
-    function continueReading(filePath, line) {
-      vscode.postMessage({
-        command: 'selectFile',
-        file: filePath,
-        startLine: line
-      });
-    }
+    requestHostHandshake();
+    syncJumpMode();
 
-    // 开始阅读
-    function startReading(filePath) {
-      vscode.postMessage({
-        command: 'selectFile',
-        file: filePath,
-        startLine: 0
-      });
-    }
+    followThemeInput.addEventListener('change', () => {
+      fontColorInput.disabled = followThemeInput.checked;
+    });
 
-    // 监听系统主题变化
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-      const isDarkMode = e.matches;
-      // 可以在这里添加主题切换时的其他逻辑
-      console.log('Theme changed to:', isDarkMode ? 'dark' : 'light');
+    document.getElementById('save-settings').addEventListener('click', () => {
+      const linesPerPage = Number.parseInt(linesPerPageInput.value, 10);
+      const fontSize = Number.parseInt(fontSizeInput.value, 10);
+      const maxLineWidth = Number.parseInt(maxLineWidthInput.value, 10);
+
+      vscode.postMessage({
+        command: 'saveSettings',
+        linesPerPage: Number.isFinite(linesPerPage) && linesPerPage > 0 ? linesPerPage : 1,
+        fontSize: Number.isFinite(fontSize) ? Math.min(72, Math.max(8, fontSize)) : 14,
+        fontColor: followThemeInput.checked ? '' : fontColorInput.value,
+        // 0 表示跟随编辑器 wordWrapColumn，负数和非法值同样按 0 处理
+        maxLineWidth: Number.isFinite(maxLineWidth) && maxLineWidth > 0 ? maxLineWidth : 0
+      });
     });
   </script>
 </body>
