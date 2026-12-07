@@ -1,12 +1,28 @@
+# 开发期配置、测试代码与本地数据一律不进安装包
 .vscode/**
 .vscode-test/**
-node_modules
+.vscode-test.mjs
 test/**
+test-books/**
+.workbuddy/**
 .gitignore
+.gitattributes
 .yarnrc
+.npmrc
 vsc-extension-quickstart.md
+package-lock.json
+esbuild.js
+eslint.config.js
+jsconfig.json
 **/jsconfig.json
 **/*.map
-**/eslint.config.mjs
+
+# 依赖已由 esbuild 打包进 dist/extension.js，运行时不需要 node_modules
+node_modules/**
 **/.vscode-test.*
+
+# README 截图走 GitHub 图床，本地副本只用于维护文档
+images/**
+
+# 本地阅读进度由运行时写入扩展数据目录，不随包分发
 reading-progress.json

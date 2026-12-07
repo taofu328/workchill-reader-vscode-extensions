@@ -2,7 +2,7 @@
   "name": "workchill-reader",
   "displayName": "workchill-reader",
   "description": "一个用来上班摸鱼的vscode阅读插件，支持txt,epub本地小说阅读，可以自动保存阅读进度，支持切换上下页.",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "publisher": "luxiaofeng",
   "license": "MIT",
   "engines": {
@@ -30,7 +30,8 @@
     "lint": "eslint . --config eslint.config.js",
     "pretest": "npm run lint",
     "test": "vscode-test",
-    "test:unit": "node --test \"test/unit/**/*.test.js\""
+    "test:unit": "node --test \"test/unit/**/*.test.js\"",
+    "vsix": "vsce package"
   },
   "contributes": {
     "commands": [
@@ -78,7 +79,7 @@
     },
     "keybindings": [
       {
-        "command": "workchill.stopReading", 
+        "command": "workchill.stopReading",
         "key": "end",
         "mac": "end",
         "when": "editorTextFocus && workchill.isReading"
@@ -133,12 +134,11 @@
     "@types/vscode": "^1.90.0",
     "@vscode/test-cli": "^0.0.10",
     "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^4.1.1",
+    "cheerio": "^1.2.0",
+    "epub2": "^3.0.2",
     "esbuild": "^0.24.2",
     "eslint": "^9.16.0",
     "source-map-support": "^0.5.21"
-  },
-  "dependencies": {
-    "cheerio": "^1.0.0",
-    "epub2": "^3.0.2"
   }
 }
