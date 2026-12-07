@@ -115,11 +115,10 @@
 
 ## 问题反馈
 
-如果你在使用过程中遇到任何问题，或者有功能建议，欢迎在 GitHub 仓库提交 Issue：
-[https://github.com/tong822218/workchill-reader-vscode-extensions](https://github.com/tong822218/workchill-reader-vscode-extensions)
+如果你在使用过程中遇到任何问题，或者有功能建议，欢迎在本仓库提交 Issue：
+[https://github.com/taofu328/workchill-reader-vscode-extensions/issues](https://github.com/taofu328/workchill-reader-vscode-extensions/issues)
 
-weixin: tong822527
-email: 327637616@qq.com
+上游原项目的问题请到 [tong822218/workchill-reader-vscode-extensions](https://github.com/tong822218/workchill-reader-vscode-extensions) 反馈。
 
 
 ## License
