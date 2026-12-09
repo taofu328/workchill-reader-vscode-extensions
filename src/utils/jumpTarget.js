@@ -155,6 +155,50 @@ function percentForRow(row, totalRows) {
   return Math.round(percent * 10) / 10;
 }
 
+/**
+ * 找出「某个源行落在哪个章节里」，返回该章节在列表中的下标。
+ *
+ * 判定口径是「章节标题所在行及之后、下一个章节标题之前」都属于该章，
+ * 所以取所有 `chapter.line <= line` 的章节里最后一个，就是当前所在的章节。
+ * 返回 -1 表示这一行在所有章节标题之前（例如书名页、前言），此时没有所属章节。
+ *
+ * 依赖 chapters 按 line 升序排列（章节扫描本来就是从头到尾一次完成的），
+ * 因此可以用二分查找；一部大书可能识别出上千个章节，线性扫描在每次打开面板时都会跑一遍。
+ *
+ * @param {Array<{line: number}>} chapters 章节列表（按行升序）
+ * @param {number|null|undefined} line 目标源行索引
+ * @returns {number} 章节下标；找不到返回 -1
+ */
+function chapterIndexAtLine(chapters, line) {
+  if (!Array.isArray(chapters) || chapters.length === 0) return -1;
+  if (!Number.isInteger(line) || line < 0) return -1;
+
+  let low = 0;
+  let high = chapters.length - 1;
+  let found = -1;
+
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const chapterLine = chapters[middle] && chapters[middle].line;
+
+    if (!Number.isInteger(chapterLine)) {
+      // 数据异常时退回线性结果，避免二分的单调前提被破坏后给出错的章节
+      return chapters.reduce((acc, chapter, index) => (
+        Number.isInteger(chapter.line) && chapter.line <= line ? index : acc
+      ), -1);
+    }
+
+    if (chapterLine <= line) {
+      found = middle;
+      low = middle + 1;
+    } else {
+      high = middle - 1;
+    }
+  }
+
+  return found;
+}
+
 module.exports = {
   MIN_PAGE,
   MIN_PERCENT,
@@ -167,4 +211,5 @@ module.exports = {
   rowForPercent,
   pageForRow,
   percentForRow,
+  chapterIndexAtLine,
 };

@@ -499,17 +499,17 @@
         <div class="jump-row">
           <label for="jump-mode">跳转方式</label>
           <select id="jump-mode">
+            <option value="chapter">按章节</option>
             <option value="page">按页数</option>
             <option value="percent">按百分比</option>
-            <option value="chapter">按章节</option>
           </select>
         </div>
 
-        <div id="jump-page-row" class="jump-row">
+        <div id="jump-page-row" class="jump-row" hidden>
           <label for="jump-page">跳到第几页</label>
           <input type="number" id="jump-page" min="1" step="1" value="1">
         </div>
-        <div id="jump-page-hint" class="jump-hint">页码从 1 开始，每页行数按当前「每页显示行数」计算。</div>
+        <div id="jump-page-hint" class="jump-hint" hidden>页码从 1 开始，每页行数按当前「每页显示行数」计算。</div>
 
         <div id="jump-percent-row" class="jump-row" hidden>
           <label for="jump-percent">跳到百分比</label>
@@ -517,11 +517,11 @@
         </div>
         <div id="jump-percent-hint" class="jump-hint" hidden>0% 是书籍开头，100% 是书籍末尾，可带一位小数。</div>
 
-        <div id="jump-chapter-row" class="jump-row" hidden>
+        <div id="jump-chapter-row" class="jump-row">
           <label for="jump-chapter">选择章节</label>
           <select id="jump-chapter" disabled></select>
         </div>
-        <div id="jump-chapter-hint" class="jump-hint" hidden>章节按正文里的「第 X 章」等标题自动识别。</div>
+        <div id="jump-chapter-hint" class="jump-hint">章节按正文里的「第 X 章」等标题自动识别，默认选中你正在读的那一章。</div>
 
         <button id="jump-confirm" class="btn-primary">跳转</button>
         <div id="jump-status" class="jump-status" role="status"></div>
@@ -729,9 +729,15 @@
     }
 
     /**
-     * 把章节列表填进下拉框。
+     * 把章节列表填进下拉框，并选中「当前正在读的那一章」。
+     *
+     * 默认选中当前章节而不是第一章：用户点开跳转多半是想在附近前后翻，
+     * 每次都从第一章开始选，等于每回都要重新滚几百上千项。
+     * 当前章节由扩展按「当前行落在哪个章节标题之后」算好后下发；
+     * 没有进度（没读过）或这一行在所有章节标题之前时，才退回第一章。
+     *
      * 用 DOM API 逐项创建而不是拼 innerHTML，书名/章节标题里的引号、尖括号都不会破坏结构。
-     * @param {{chapters?: Array, needsParse?: boolean}} info 书籍结构
+     * @param {{chapters?: Array, needsParse?: boolean, currentChapterLine?: number|null}} info 书籍结构
      */
     function renderJumpChapters(info) {
       const chapters = info.chapters || [];
@@ -745,6 +751,13 @@
         option.textContent = `${index + 1}. ${chapter.title}（第 ${chapter.page} 页）`;
         jumpChapterSelect.appendChild(option);
       });
+
+      if (jumpChapterSelect.disabled) return;
+
+      const preferred = Number.isInteger(info.currentChapterLine) ? String(info.currentChapterLine) : '';
+      const matched = preferred && chapters.some((chapter) => String(chapter.line) === preferred);
+
+      jumpChapterSelect.value = matched ? preferred : String(chapters[0].line);
     }
 
     /**
@@ -756,7 +769,7 @@
       if (!info) {
         jumpPageHint.textContent = '页码从 1 开始，每页行数按当前「每页显示行数」计算。';
         jumpPercentHint.textContent = '0% 是书籍开头，100% 是书籍末尾，可带一位小数。';
-        jumpChapterHint.textContent = '章节按正文里的「第 X 章」等标题自动识别。';
+        jumpChapterHint.textContent = '章节按正文里的「第 X 章」等标题自动识别，默认选中你正在读的那一章。';
         jumpChapterSelect.innerHTML = '';
         jumpChapterSelect.disabled = true;
         return;
@@ -780,9 +793,20 @@
       renderJumpChapters(info);
       if (info.chapters.length === 0) {
         jumpChapterHint.textContent = '没有识别到章节标题，请改用页数或百分比跳转。';
+        return;
+      }
+
+      const truncated = info.chaptersTruncated ? '，列表只显示前面一部分' : '';
+      const currentIndex = Number.isInteger(info.currentChapterIndex) ? info.currentChapterIndex : -1;
+      const current = currentIndex >= 0 && currentIndex < info.chapters.length
+        ? info.chapters[currentIndex]
+        : null;
+
+      if (current && current.line === info.currentChapterLine) {
+        jumpChapterHint.textContent = `共 ${info.chapters.length} 个章节${truncated}，`
+          + `已选中你正在读的第 ${currentIndex + 1} 章「${current.title}」（第 ${current.page} 页）。`;
       } else {
-        const truncated = info.chaptersTruncated ? '，列表只显示前面一部分' : '';
-        jumpChapterHint.textContent = `共识别到 ${info.chapters.length} 个章节${truncated}，选择后跳到该章开头。`;
+        jumpChapterHint.textContent = `共 ${info.chapters.length} 个章节${truncated}，选择后跳到该章开头。`;
       }
     }
 

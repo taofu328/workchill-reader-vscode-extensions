@@ -229,6 +229,21 @@ function getBookProgress(bookPath) {
   return key ? progress[key] : null;
 }
 
+/**
+ * 清空进度内存缓存，让下一次读取重新从磁盘加载。
+ *
+ * 两个用途：
+ * 1. 扩展上下文在运行中发生变化（例如重载窗口后 globalStorageUri 换了位置）时，
+ *    旧的缓存路径与数据都不再对应真实文件；
+ * 2. 测试需要在同一进程里模拟「进度文件被改写后重新读取」。
+ *
+ * 只清缓存不改磁盘，调用后已有的写入操作仍按防抖策略执行。
+ */
+function clearProgressCache() {
+  progressCache = null;
+  storageFilePath = null;
+}
+
 module.exports = {
   saveReadingProgress,
   flushProgress,
@@ -236,4 +251,5 @@ module.exports = {
   getBookProgress,
   findProgressKey,
   getStorageFilePath,
+  clearProgressCache,
 };

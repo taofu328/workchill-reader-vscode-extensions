@@ -266,6 +266,24 @@ class BookReader {
   }
 
   /**
+   * 当前阅读位置（源行 + 行内段序号）。
+   *
+   * 设置面板用它把「跳转 → 按章节」的默认选项定位到用户正在读的那一章。
+   * 这里读的是内存状态而不是进度文件：翻页有 500ms 防抖，刚翻过一页就打开面板时，
+   * 磁盘上的位置可能还落后一页，用内存值才不会指到上一章。
+   *
+   * @returns {{line: number, segment: number}|null} 没有在阅读时返回 null
+   */
+  getCurrentPosition() {
+    if (!this.isReading()) return null;
+
+    return {
+      line: Number.isInteger(this.lineIndex) ? this.lineIndex : 0,
+      segment: Number.isInteger(this.segment) ? this.segment : 0,
+    };
+  }
+
+  /**
    * 直接跳到指定位置（源行 + 行内段序号）并重新渲染。
    *
    * 与翻页的区别：

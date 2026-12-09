@@ -22,6 +22,7 @@ const {
   rowForPercent,
   pageForRow,
   percentForRow,
+  chapterIndexAtLine,
 } = require('../utils/jumpTarget');
 
 /**
@@ -272,6 +273,28 @@ function buildStructure(file) {
 }
 
 /**
+ * 取一本书「当前读到哪一行」，用于把跳转面板的默认章节落在正在读的位置。
+ *
+ * 优先用阅读器内存里的位置：翻页写盘有 500ms 防抖，刚翻过一页就打开面板时，
+ * 进度文件里的行号可能还落后一页。没在阅读这本书时退回进度记录，
+ * 这样即使中途停止了阅读，重新打开面板也能定位到上次停下的章节。
+ *
+ * @param {string} file 书籍路径
+ * @returns {number|null} 源行索引；既没在阅读也没有进度记录时返回 null
+ */
+function resolveCurrentLine(file) {
+  if (bookReader.isReadingBook(file)) {
+    const live = bookReader.getCurrentPosition();
+    if (live) return live.line;
+  }
+
+  const saved = lookupProgress(getReadingProgress(), file);
+  if (saved && Number.isInteger(saved.currentLine)) return saved.currentLine;
+
+  return null;
+}
+
+/**
  * 处理「请求跳转信息」。
  * epub 尚未解析时不做耗时转换，只回一个 needsParse 标记，
  * 面板会提示「首次跳转会先解析」，真正跳转时再解析，避免只是下拉切换就卡住。
@@ -304,6 +327,21 @@ async function handleRequestJumpInfo(message, panel) {
       return;
     }
 
+    // 章节数据量可能很大，只把面板需要的字段发过去
+    const chapters = structure.chapters.map((chapter) => ({
+      title: chapter.title,
+      line: chapter.line,
+      page: chapter.page,
+    }));
+
+    // 面板的「按章节」是默认方式，默认选项要落在用户正在读的那一章，
+    // 而不是每次都从头开始选第一章。书被改短时把行号夹回有效范围，避免算出不存在的章节。
+    const lastLine = Math.max(0, structure.totalLines - 1);
+    const rawLine = structure.needsParse ? null : resolveCurrentLine(file);
+    const currentLine = rawLine === null ? null : Math.min(Math.max(0, rawLine), lastLine);
+    const currentChapterIndex = chapterIndexAtLine(chapters, currentLine);
+    const currentChapter = currentChapterIndex >= 0 ? chapters[currentChapterIndex] : null;
+
     panel.webview.postMessage({
       command: 'updateJumpInfo',
       seq,
@@ -314,14 +352,14 @@ async function handleRequestJumpInfo(message, panel) {
       totalPages: structure.totalPages,
       perPage: structure.perPage,
       lineWidth: structure.lineWidth,
-      // 章节数据量可能很大，只把面板需要的字段发过去
-      chapters: structure.chapters.map((chapter) => ({
-        title: chapter.title,
-        line: chapter.line,
-        page: chapter.page,
-      })),
+      chapters,
       chaptersTruncated: structure.chaptersTruncated,
       currentBook: bookReader.getCurrentBookPath(),
+      // currentLine 只用于说明「已经读到第几行」，面板不拿它做跳转
+      currentLine,
+      currentChapterIndex,
+      // 章节下拉的 option 用 line 作为 value，面板据此选中默认项
+      currentChapterLine: currentChapter ? currentChapter.line : null,
     });
   } catch (error) {
     console.error(`统计书籍结构失败：${file}`, error);
