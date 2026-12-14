@@ -168,6 +168,39 @@ function positionForRow(content, rowIndex, row) {
 }
 
 /**
+ * 把「源行 + 行内段序号」反向换算成显示行索引。
+ *
+ * 与 positionForRow 互为逆运算：读进度时拿到的是源行，面板要显示的是第几页，
+ * 而页码是按显示行算的，长行被折成多段时会跨页，直接用源行会算错页。
+ *
+ * 累计表里 cumulative[i] 是「第 0..i 行一共多少段」，所以第 line 行之前占了
+ * cumulative[line-1] 个显示行，再加上行内段序号就是当前所在的显示行。
+ * 行号与段序号都会夹到合法范围：书被改短、折行宽度变化导致段数变少时
+ * 不能算出不存在的显示行。
+ *
+ * @param {Object} content readBookContent 的结果
+ * @param {{cumulative: Uint32Array, totalRows: number}} rowIndex 显示行累计表
+ * @param {number} line 源行索引
+ * @param {number} [segment] 行内段序号（0 开始）
+ * @returns {number} 显示行索引（0 开始）
+ */
+function rowForPosition(content, rowIndex, line, segment) {
+  const totalLines = content.lines.length;
+  if (totalLines === 0) return 0;
+
+  const safeLine = Math.min(Math.max(0, Number.isInteger(line) ? line : 0), totalLines - 1);
+  const rowsBefore = safeLine === 0 ? 0 : (rowIndex.cumulative[safeLine - 1] || 0);
+  // 该行实际折出来的段数；空行也占一个显示行，所以下限是 1
+  const segmentsInLine = Math.max(1, (rowIndex.cumulative[safeLine] || 0) - rowsBefore);
+  const safeSegment = Math.min(
+    Math.max(0, Number.isInteger(segment) ? segment : 0),
+    segmentsInLine - 1
+  );
+
+  return rowsBefore + safeSegment;
+}
+
+/**
  * 构建一本书的跳转信息。
  * epub 尚未解析（没有缓存 txt）时返回 needsParse，面板会据此提示「首次跳转会先解析」。
  *
@@ -236,6 +269,14 @@ function getBookStructure(bookPath, options = {}) {
      * @returns {{line: number, segment: number}}
      */
     positionAtRow: (row) => positionForRow(content, rowIndex, row),
+    /**
+     * 把阅读器定位（源行 + 行内段序号）换算成显示行索引。
+     * 同样只给扩展内部使用，用于计算「当前在第几页」。
+     * @param {number} line 源行索引
+     * @param {number} [segment] 行内段序号
+     * @returns {number} 显示行索引
+     */
+    rowAtPosition: (line, segment) => rowForPosition(content, rowIndex, line, segment),
   };
 }
 
@@ -252,6 +293,7 @@ module.exports = {
   readBookContent,
   getRowIndex,
   positionForRow,
+  rowForPosition,
   resolveContentPath,
   clearStructureCache,
 };

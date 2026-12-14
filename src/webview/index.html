@@ -761,6 +761,31 @@
     }
 
     /**
+     * 把「页码」「百分比」输入框的默认值填成用户当前所在的位置。
+     *
+     * 点开跳转多半是想在当前位置前后移动几页，每次都从第 1 页、0% 开始填，
+     * 等于每回都要自己去算现在读到哪儿了。当前页码/百分比由扩展按
+     * 「源行 → 显示行 → 页码」换算好后下发，长行折段导致一行跨页也算得准。
+     *
+     * 没有进度（没读过这本书）、或扩展没给出数值时，退回第 1 页 / 0%，
+     * 避免把上一本书的页码留在输入框里造成误跳。
+     *
+     * @param {{currentPage?: number|null, currentPercent?: number|null, totalPages?: number}} info 书籍结构
+     */
+    function fillJumpInputs(info) {
+      const totalPages = Number.isInteger(info.totalPages) && info.totalPages >= 1 ? info.totalPages : 1;
+      const page = Number.isInteger(info.currentPage) && info.currentPage >= 1
+        ? Math.min(info.currentPage, totalPages)
+        : 1;
+      const percent = Number.isFinite(info.currentPercent) ? info.currentPercent : 0;
+
+      jumpPageInput.value = String(page);
+      jumpPercentInput.value = String(percent);
+
+      return { page, percent };
+    }
+
+    /**
      * 用书籍结构刷新三处提示，并把页码范围写进输入框的 max 属性。
      */
     function renderJumpInfo() {
@@ -787,8 +812,16 @@
       const summary = `本书共 ${info.totalLines} 行（${info.totalRows} 个显示行），按每页 ${info.perPage} 行算共 ${info.totalPages} 页。`;
 
       jumpPageInput.max = String(info.totalPages);
-      jumpPageHint.textContent = `${summary} 页码范围 1-${info.totalPages}。`;
-      jumpPercentHint.textContent = `${summary} 输入 0-100 之间的数值。`;
+      const filled = fillJumpInputs(info);
+      const hasCurrentPage = Number.isInteger(info.currentPage) && info.currentPage >= 1;
+      const hasCurrentPercent = Number.isFinite(info.currentPercent);
+
+      jumpPageHint.textContent = hasCurrentPage
+        ? `${summary} 页码范围 1-${info.totalPages}，已填你当前所在的第 ${filled.page} 页。`
+        : `${summary} 页码范围 1-${info.totalPages}。`;
+      jumpPercentHint.textContent = hasCurrentPercent
+        ? `${summary} 已填你当前所在的 ${filled.percent}%，输入 0-100 之间的数值。`
+        : `${summary} 输入 0-100 之间的数值。`;
 
       renderJumpChapters(info);
       if (info.chapters.length === 0) {

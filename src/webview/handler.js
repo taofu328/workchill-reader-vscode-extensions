@@ -273,23 +273,31 @@ function buildStructure(file) {
 }
 
 /**
- * 取一本书「当前读到哪一行」，用于把跳转面板的默认章节落在正在读的位置。
+ * 取一本书「当前读到哪里」，用于把跳转面板的默认页码、默认章节落在正在读的位置。
  *
  * 优先用阅读器内存里的位置：翻页写盘有 500ms 防抖，刚翻过一页就打开面板时，
  * 进度文件里的行号可能还落后一页。没在阅读这本书时退回进度记录，
- * 这样即使中途停止了阅读，重新打开面板也能定位到上次停下的章节。
+ * 这样即使中途停止了阅读，重新打开面板也能定位到上次停下的位置。
+ *
+ * 返回的是完整定位而不是单个行号：长行被折成多段时，同一行会跨页，
+ * 少了段序号就分不清用户到底停在该行的第几段（也就是第几页）。
  *
  * @param {string} file 书籍路径
- * @returns {number|null} 源行索引；既没在阅读也没有进度记录时返回 null
+ * @returns {{line: number, segment: number}|null} 源行索引 + 行内段序号；既没在阅读也没有进度记录时返回 null
  */
-function resolveCurrentLine(file) {
+function resolveCurrentPosition(file) {
   if (bookReader.isReadingBook(file)) {
     const live = bookReader.getCurrentPosition();
-    if (live) return live.line;
+    if (live) return live;
   }
 
   const saved = lookupProgress(getReadingProgress(), file);
-  if (saved && Number.isInteger(saved.currentLine)) return saved.currentLine;
+  if (saved && Number.isInteger(saved.currentLine)) {
+    return {
+      line: saved.currentLine,
+      segment: Number.isInteger(saved.segment) ? saved.segment : 0,
+    };
+  }
 
   return null;
 }
@@ -337,10 +345,20 @@ async function handleRequestJumpInfo(message, panel) {
     // 面板的「按章节」是默认方式，默认选项要落在用户正在读的那一章，
     // 而不是每次都从头开始选第一章。书被改短时把行号夹回有效范围，避免算出不存在的章节。
     const lastLine = Math.max(0, structure.totalLines - 1);
-    const rawLine = structure.needsParse ? null : resolveCurrentLine(file);
-    const currentLine = rawLine === null ? null : Math.min(Math.max(0, rawLine), lastLine);
+    const rawPosition = structure.needsParse ? null : resolveCurrentPosition(file);
+    const currentLine = rawPosition === null
+      ? null
+      : Math.min(Math.max(0, rawPosition.line), lastLine);
     const currentChapterIndex = chapterIndexAtLine(chapters, currentLine);
     const currentChapter = currentChapterIndex >= 0 ? chapters[currentChapterIndex] : null;
+
+    // 「按页数」「按百分比」同样要默认填当前位置：页码是按显示行算的，
+    // 长行折段后一行会跨页，所以必须先把源行换算成显示行再换算页码。
+    const currentRow = currentLine === null
+      ? null
+      : structure.rowAtPosition(currentLine, rawPosition.segment);
+    const currentPage = currentRow === null ? null : pageForRow(currentRow, structure.perPage);
+    const currentPercent = currentRow === null ? null : percentForRow(currentRow, structure.totalRows);
 
     panel.webview.postMessage({
       command: 'updateJumpInfo',
@@ -360,6 +378,10 @@ async function handleRequestJumpInfo(message, panel) {
       currentChapterIndex,
       // 章节下拉的 option 用 line 作为 value，面板据此选中默认项
       currentChapterLine: currentChapter ? currentChapter.line : null,
+      // 页码/百分比输入的默认值；没有进度时是 null，面板回退到第 1 页、0%
+      currentRow,
+      currentPage,
+      currentPercent,
     });
   } catch (error) {
     console.error(`统计书籍结构失败：${file}`, error);
